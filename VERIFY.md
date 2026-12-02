@@ -96,6 +96,17 @@ push, `runs list`, `runs show`, `runs diff --against latest-applied`,
   bcl-tfrm` installs the prebuilt `tfrm` 0.1.0; `cargo install
   bcl-tfrm --locked` compiles from crates.io.
 
+## 0.2.0 — workspace variables
+
+- [ ] **R10 vars set** — on a sandbox workspace: `tfrm vars set tfrm_probe
+  one` creates a Terraform variable visible in the UI; `tfrm vars set
+  tfrm_probe two` prints `one → two`; repeating it prints `nothing to
+  update`. `echo s3cret | tfrm vars set tfrm_probe --sensitive --stdin
+  --format json` marks it sensitive in the UI and `s3cret` appears
+  nowhere in the output. `tfrm vars set TFRM_PROBE x --env` creates an
+  environment variable alongside it. Delete both variables in the UI
+  afterwards.
+
 ## Phase 4 — standalone auth
 
 - [ ] **J4.1 login (browser)** — on a desktop, `tfrm login` against

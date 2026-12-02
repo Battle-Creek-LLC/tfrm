@@ -1,7 +1,7 @@
 # tfrm CLI reference — JSON output (R8.1)
 
-`--format json` on `workspace list`, `runs list`, `runs show`, and
-`runs diff` emits exactly one JSON document on stdout. Progress and log
+`--format json` on `workspace list`, `runs list`, `runs show`,
+`runs diff`, and `vars set` emits exactly one JSON document on stdout. Progress and log
 streaming move to stderr while `--format json` is active (R8.2), so
 stdout always parses.
 
@@ -135,6 +135,33 @@ One object:
 - In `attributes`, `a`/`b` are the after-values of each plan; for a
   sensitive attribute the entry is `{ "name": …, "sensitive_differs":
   true }` with no `a`/`b` keys (R6.4).
+
+## `tfrm vars set KEY [VALUE] --format json`
+
+One object describing what happened:
+
+```json
+{
+  "action": "updated",
+  "workspace": "platform",
+  "id": "var-EavQ1LztoRTQHSNT",
+  "key": "region",
+  "category": "terraform",
+  "hcl": false,
+  "sensitive": false,
+  "description": "Primary region",
+  "value": "us-west-2",
+  "previous_value": "us-east-1"
+}
+```
+
+- `action` is one of `created | updated | unchanged`; `unchanged` means
+  no request was sent (R10.4).
+- `category` is `terraform` or `env`.
+- `description` is `null` when empty.
+- `value` and `previous_value` are `"(sensitive)"` whenever the variable
+  is sensitive after the call (R10.6).
+- `previous_value` is present only for `updated` and `unchanged`.
 
 ## Exit codes
 

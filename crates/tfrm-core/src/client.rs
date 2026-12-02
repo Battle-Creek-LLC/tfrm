@@ -74,6 +74,15 @@ impl Client {
         Self::check_status(resp).await
     }
 
+    /// PATCH a JSON:API document, returning the response after status
+    /// mapping. Used to update existing resources (workspace variables).
+    pub async fn patch(&self, path: &str, body: Value) -> Result<reqwest::Response> {
+        let resp = self
+            .request_with_retry(reqwest::Method::PATCH, path, Some(body))
+            .await?;
+        Self::check_status(resp).await
+    }
+
     /// GET every page of a JSON:API collection, following
     /// `meta.pagination.next-page`, and return the concatenated `data`
     /// arrays plus the first page's `included` entries (merged across

@@ -5,7 +5,7 @@ mod table;
 
 use app::App;
 use clap::Parser;
-use cli::{Cli, Command, RunsCommand, WorkspaceCommand};
+use cli::{Cli, Command, RunsCommand, VarsCommand, WorkspaceCommand};
 use tfrm_core::Error;
 
 #[tokio::main]
@@ -84,6 +84,38 @@ async fn run(cli: Cli) -> Result<(), Error> {
                 comment,
                 force,
             } => commands::runs::cancel(&app, &run_id, comment.as_deref(), force).await,
+        },
+        Command::Vars(cmd) => match cmd {
+            VarsCommand::Set {
+                key,
+                value,
+                env,
+                hcl,
+                no_hcl,
+                sensitive,
+                description,
+                stdin,
+            } => {
+                commands::vars::set(
+                    &app,
+                    commands::vars::SetArgs {
+                        key,
+                        value,
+                        env,
+                        hcl: if hcl {
+                            Some(true)
+                        } else if no_hcl {
+                            Some(false)
+                        } else {
+                            None
+                        },
+                        sensitive,
+                        description,
+                        stdin,
+                    },
+                )
+                .await
+            }
         },
     }
 }

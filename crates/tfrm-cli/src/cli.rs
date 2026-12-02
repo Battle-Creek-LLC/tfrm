@@ -66,6 +66,10 @@ pub enum Command {
     #[command(subcommand)]
     Runs(RunsCommand),
 
+    /// Create and update workspace variables
+    #[command(subcommand)]
+    Vars(VarsCommand),
+
     /// Report which credential source resolves for HOST (debugging aid)
     #[command(hide = true, name = "auth-debug")]
     AuthDebug {
@@ -173,5 +177,50 @@ pub enum RunsCommand {
         /// Force-cancel (allowed only once the API reports is-force-cancelable)
         #[arg(long)]
         force: bool,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum VarsCommand {
+    /// Create or update a workspace variable
+    ///
+    /// Creates KEY if the workspace has no variable with that key in the
+    /// chosen category, otherwise updates it. On update, --hcl/--no-hcl and
+    /// --description change only when passed. Omit VALUE to be prompted
+    /// (hidden for sensitive variables), or pass --stdin to keep secrets
+    /// out of shell history. Use `--` before a VALUE that starts with `-`.
+    #[command(allow_negative_numbers = true)]
+    Set {
+        /// Variable key
+        #[arg(value_name = "KEY")]
+        key: String,
+
+        /// New value; omit to be prompted or to read --stdin
+        #[arg(value_name = "VALUE", conflicts_with = "stdin")]
+        value: Option<String>,
+
+        /// Environment variable instead of a Terraform variable
+        #[arg(long)]
+        env: bool,
+
+        /// Parse the value as HCL
+        #[arg(long, overrides_with = "no_hcl")]
+        hcl: bool,
+
+        /// Treat the value as a literal string (turns HCL off on update)
+        #[arg(long, overrides_with = "hcl")]
+        no_hcl: bool,
+
+        /// Make the value write-only (cannot be undone)
+        #[arg(long)]
+        sensitive: bool,
+
+        /// Variable description
+        #[arg(short = 'd', long, value_name = "TEXT")]
+        description: Option<String>,
+
+        /// Read the value from stdin (one trailing newline is stripped)
+        #[arg(long)]
+        stdin: bool,
     },
 }

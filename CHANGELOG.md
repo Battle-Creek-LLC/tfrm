@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `tfrm vars set KEY [VALUE]` — create or update a workspace variable.
+  Terraform variables by default, `--env` for environment variables;
+  `--hcl`/`--no-hcl`, `--sensitive`, and `-d/--description` set
+  attributes, and on update only the flags passed change. The value
+  comes from the argument, `--stdin`, or a prompt that is hidden for
+  sensitive variables. Non-sensitive updates print `old → new`; an
+  update that would change nothing sends no request. Sensitive values
+  never reach any output, including `--format json`.
+
 ## [0.1.0] — 2026-08-04
 
 Promotes 0.1.0-rc.1. Everything under that release's Added list ships

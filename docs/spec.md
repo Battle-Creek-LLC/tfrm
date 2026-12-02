@@ -56,6 +56,8 @@ tfrm runs diff <A> <B>        diff two plans
 tfrm runs apply <RUN_ID>      confirm and apply a run awaiting confirmation
 tfrm runs discard <RUN_ID>    reject a run awaiting confirmation
 tfrm runs cancel <RUN_ID>     stop a run that is actively planning or applying
+
+tfrm vars set <KEY> [VALUE]   create or update a workspace variable
 ```
 
 `apply`, `discard`, and `cancel` take `-m/--comment <text>`, sent as the
@@ -253,7 +255,7 @@ hashicorp/terraform).
 ## 8. Output & errors
 
 - **R8.1** — `--format json` on `workspace list`, `runs list`, `runs show`,
-  and `runs diff` emits a stable, documented JSON shape (redaction rules of
+  `runs diff`, and `vars set` emits a stable, documented JSON shape (redaction rules of
   R5.3/R6.4 included) for scripting.
 - **R8.2** — Write human progress/log streaming to stderr when `--format json`
   is active, so stdout stays machine-parseable.
@@ -274,6 +276,41 @@ hashicorp/terraform).
 - Keep the redaction boundary in one module: decode → compare → render, where
   render is the only stage allowed to produce user-visible strings, and it
   receives already-redacted values for sensitive attributes.
+
+## 10. `tfrm vars set`
+
+```
+tfrm vars set <KEY> [VALUE] [--env] [--hcl | --no-hcl] [--sensitive]
+                            [-d/--description <TEXT>] [--stdin]
+```
+
+- **R10.1** — Create or update one of the workspace's own variables
+  ([workspace variables API][api-vars]). The target is the variable with
+  `KEY` in the chosen category — `terraform` by default, `env` with
+  `--env`; a key may exist once per category. No match → `POST
+  /workspaces/:id/vars`; a match → `PATCH /workspaces/:id/vars/:var_id`.
+  Variable sets are never read or written.
+- **R10.2** — The value comes from `VALUE`, from stdin with `--stdin` (one
+  trailing newline stripped), or from an interactive prompt when both are
+  absent. The prompt is hidden when the variable is or will become
+  sensitive. With no `VALUE`, no `--stdin`, and no terminal on stdin, exit
+  2. `VALUE` and `--stdin` together are a usage error.
+- **R10.3** — On update, send the value plus only the attributes the user
+  passed: `--hcl`/`--no-hcl` and `--description` change only when given.
+  `--sensitive` sets `sensitive: true`; there is no way to clear it (the
+  API forbids it), and omitting `--sensitive` on an already-sensitive
+  variable keeps it sensitive. On create, omitted flags default to
+  `hcl: false`, `sensitive: false`, and an empty description.
+- **R10.4** — When the update would change nothing (same value, and every
+  passed attribute already matches), skip the request and report that
+  nothing changed. Sensitive variables always update — their current value
+  is unreadable.
+- **R10.5** — On a 403, say the token lacks the workspace's "read and write
+  variables" permission (exit 3) instead of a generic auth error.
+- **R10.6** — A sensitive value never reaches any output stream, including
+  `--format json`: it renders as `(sensitive)`. Once a variable is
+  sensitive, its previous value is redacted too. Non-sensitive updates
+  print `old → new`.
 
 ## Open questions
 
@@ -299,10 +336,12 @@ Verified against these pages 2026-08-04:
 [api-policy]: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/policy-checks
 [cli-config]: https://developer.hashicorp.com/terraform/cli/config/config-file
 [tf-login]: https://developer.hashicorp.com/terraform/cli/commands/login
+[api-vars]: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspace-variables
 
 - Workspaces API: [developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces][api-ws]
 - Runs API (list, get, apply/discard/cancel actions): […/api-docs/run][api-run]
 - Plans API (json-output): […/api-docs/plans][api-plans]
 - Policy checks API (override): […/api-docs/policy-checks][api-policy]
+- Workspace variables API: […/api-docs/workspace-variables][api-vars]
 - Terraform CLI config file (credentials, `TF_TOKEN_*`): […/cli/config/config-file][cli-config]
 - `terraform login`: […/cli/commands/login][tf-login]
