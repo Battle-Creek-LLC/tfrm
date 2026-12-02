@@ -12,6 +12,7 @@ pub mod login;
 pub mod plan;
 pub mod runs;
 pub mod show;
+pub mod vars;
 pub mod workspaces;
 
 pub use error::{Error, Result};

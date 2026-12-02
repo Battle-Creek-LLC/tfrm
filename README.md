@@ -1,8 +1,8 @@
 # tfrm
 
 A Rust CLI for HCP Terraform / Terraform Enterprise: select a workspace,
-list its runs, view and diff plans with sensitive-value redaction, and
-apply VCS-triggered runs from the terminal — no `terraform` binary
+list its runs, view and diff plans with sensitive-value redaction, apply
+VCS-triggered runs, and set workspace variables from the terminal — no `terraform` binary
 required.
 
 ## Install
@@ -50,10 +50,15 @@ tfrm runs diff run-abc123 --against latest-applied
 
 # 5. Apply a run awaiting confirmation (VCS-triggered):
 tfrm runs apply run-abc123 -m "reviewed via tfrm"
+
+# 6. Create or update workspace variables:
+tfrm vars set region us-west-2
+tfrm vars set AWS_REGION us-west-2 --env
+openssl rand -hex 32 | tfrm vars set api_key --sensitive --stdin
 ```
 
-`--format json` on `workspace list`, `runs list`, `runs show`, and
-`runs diff` emits stable documented JSON ([docs/cli.md](docs/cli.md)).
+`--format json` on `workspace list`, `runs list`, `runs show`,
+`runs diff`, and `vars set` emits stable documented JSON ([docs/cli.md](docs/cli.md)).
 
 Sensitive values never reach any output stream: plans render them as
 `(sensitive)`, and diffs report at most `(sensitive — differs)` without

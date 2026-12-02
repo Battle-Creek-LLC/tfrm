@@ -20,7 +20,7 @@ fn version_prints_and_succeeds() {
 fn help_lists_the_command_tree() {
     let top = tfrm().arg("--help").assert().success();
     let out = String::from_utf8(top.get_output().stdout.clone()).unwrap();
-    for cmd in ["login", "logout", "workspace", "runs"] {
+    for cmd in ["login", "logout", "workspace", "runs", "vars"] {
         assert!(out.contains(cmd), "top-level help missing `{cmd}`:\n{out}");
     }
 

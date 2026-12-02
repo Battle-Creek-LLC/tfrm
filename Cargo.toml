@@ -31,6 +31,7 @@ toml = "1"
 sha2 = "0.10"
 base64 = "0.22"
 rand = "0.8"
+rpassword = "7"
 wiremock = "0.6"
 
 # dev / test
