@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-02
+
 ### Added
 
 - `tfrm vars set KEY [VALUE]` — create or update a workspace variable.
@@ -17,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sensitive variables. Non-sensitive updates print `old → new`; an
   update that would change nothing sends no request. Sensitive values
   never reach any output, including `--format json`.
+
+### Security
+
+- Updated dependencies to patched releases for RustSec advisories
+  published since 0.1.0, including rustls (RUSTSEC-2026-0285,
+  RUSTSEC-2026-0346), rustls-webpki (RUSTSEC-2026-0382), webpki-roots
+  (RUSTSEC-2026-0381), and url (RUSTSEC-2026-0592).
 
 ## [0.1.0] — 2026-08-04
 
