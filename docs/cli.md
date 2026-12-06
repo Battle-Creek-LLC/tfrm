@@ -1,6 +1,6 @@
 # tfrm CLI reference — JSON output (R8.1)
 
-`--format json` on `workspace list`, `runs list`, `runs show`,
+`--format json` on `workspace list`, `runs list`, `runs start`, `runs show`,
 `runs diff`, and `vars set` emits exactly one JSON document on stdout. Progress and log
 streaming move to stderr while `--format json` is active (R8.2), so
 stdout always parses.
@@ -162,6 +162,23 @@ One object describing what happened:
 - `value` and `previous_value` are `"(sensitive)"` whenever the variable
   is sensitive after the call (R10.6).
 - `previous_value` is present only for `updated` and `unchanged`.
+
+## `tfrm runs start -m TEXT --format json`
+
+One object describing the run just created:
+
+```json
+{
+  "id": "run-CZcmD7eagjhyX0vN",
+  "status": "pending",
+  "workspace": "platform",
+  "message": "rotate keys",
+  "plan_only": false
+}
+```
+
+- `status` is the status the API returned on creation, usually `pending`.
+- `plan_only` is `true` only when `--plan-only` was passed.
 
 ## Exit codes
 

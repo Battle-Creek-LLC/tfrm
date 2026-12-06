@@ -1,4 +1,4 @@
-//! Run actions (R7.1–R7.9): apply/discard/cancel POSTs and policy-check
+//! Run actions (R7.1–R7.9): run creation, apply/discard/cancel POSTs and policy-check
 //! handling. The client maps 409 → exit 6 (R7.9); this module adds the
 //! action-specific 403 messages (R7.5) and the policy override protocol
 //! (R7.2).
@@ -77,4 +77,71 @@ pub async fn run_action(
         ))),
         Err(e) => Err(e),
     }
+}
+
+/// The run created by [`start_run`] — also the documented
+/// `runs start --format json` shape.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct StartedRun {
+    pub id: String,
+    pub status: String,
+    pub workspace: String,
+    pub message: String,
+    pub plan_only: bool,
+}
+
+/// Create a run on a workspace through `POST /api/v2/runs`. The request
+/// never sets `auto-apply`, so the workspace setting governs and a
+/// confirmable plan still needs `tfrm runs apply`. `plan_only` sends
+/// `plan-only: true` (a speculative plan that can never be applied).
+pub async fn start_run(
+    client: &Client,
+    workspace: &str,
+    workspace_id: &str,
+    message: &str,
+    plan_only: bool,
+) -> Result<StartedRun> {
+    let mut attributes = json!({ "message": message });
+    if plan_only {
+        attributes["plan-only"] = json!(true);
+    }
+    let body = json!({
+        "data": {
+            "type": "runs",
+            "attributes": attributes,
+            "relationships": {
+                "workspace": { "data": { "type": "workspaces", "id": workspace_id } }
+            }
+        }
+    });
+    let resp = match client.post("/api/v2/runs", Some(body)).await {
+        Ok(resp) => resp,
+        Err(Error::Api { status: 403, .. }) => {
+            return Err(Error::Auth(format!(
+                "the token lacks permission to queue runs on workspace {workspace}"
+            )))
+        }
+        Err(e) => return Err(e),
+    };
+    let doc: Value = resp
+        .json()
+        .await
+        .map_err(|e| Error::Other(format!("invalid JSON from POST /api/v2/runs: {e}")))?;
+    let id = doc
+        .pointer("/data/id")
+        .and_then(Value::as_str)
+        .ok_or_else(|| Error::Other("POST /api/v2/runs: response missing run id".into()))?
+        .to_string();
+    let status = doc
+        .pointer("/data/attributes/status")
+        .and_then(Value::as_str)
+        .unwrap_or("pending")
+        .to_string();
+    Ok(StartedRun {
+        id,
+        status,
+        workspace: workspace.to_string(),
+        message: message.to_string(),
+        plan_only,
+    })
 }
