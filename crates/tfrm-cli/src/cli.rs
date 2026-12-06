@@ -106,6 +106,21 @@ pub enum RunsCommand {
         status: Option<String>,
     },
 
+    /// Queue a new plan-and-apply run on the workspace
+    ///
+    /// The run plans and then waits for confirmation (unless the
+    /// workspace itself has auto-apply on); confirm it with
+    /// `tfrm runs apply RUN_ID` after reading the plan.
+    Start {
+        /// Run message recorded in the run timeline
+        #[arg(short = 'm', long, value_name = "TEXT")]
+        message: String,
+
+        /// Queue a speculative plan that can never be applied
+        #[arg(long)]
+        plan_only: bool,
+    },
+
     /// Render one run's plan
     Show {
         #[arg(value_name = "RUN_ID")]

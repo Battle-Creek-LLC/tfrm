@@ -32,7 +32,9 @@ fn help_lists_the_command_tree() {
 
     let runs = tfrm().args(["runs", "--help"]).assert().success();
     let out = String::from_utf8(runs.get_output().stdout.clone()).unwrap();
-    for cmd in ["list", "show", "diff", "apply", "discard", "cancel"] {
+    for cmd in [
+        "list", "start", "show", "diff", "apply", "discard", "cancel",
+    ] {
         assert!(out.contains(cmd), "runs help missing `{cmd}`:\n{out}");
     }
 }

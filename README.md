@@ -48,16 +48,19 @@ tfrm runs list
 tfrm runs show run-abc123
 tfrm runs diff run-abc123 --against latest-applied
 
-# 5. Apply a run awaiting confirmation (VCS-triggered):
+# 5. Queue a run (plans, then waits for confirmation — no auto-apply):
+tfrm runs start -m "rotate keys"
+
+# 6. Apply a run awaiting confirmation (VCS-triggered or started above):
 tfrm runs apply run-abc123 -m "reviewed via tfrm"
 
-# 6. Create or update workspace variables:
+# 7. Create or update workspace variables:
 tfrm vars set region us-west-2
 tfrm vars set AWS_REGION us-west-2 --env
 openssl rand -hex 32 | tfrm vars set api_key --sensitive --stdin
 ```
 
-`--format json` on `workspace list`, `runs list`, `runs show`,
+`--format json` on `workspace list`, `runs list`, `runs start`, `runs show`,
 `runs diff`, and `vars set` emits stable documented JSON ([docs/cli.md](docs/cli.md)).
 
 Sensitive values never reach any output stream: plans render them as

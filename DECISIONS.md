@@ -29,3 +29,14 @@ clear error over guessing).
   secunit does not have: it prevents the four matrix jobs from racing
   to create the release, and the action auto-detects `-rc.` versions as
   prereleases, which the plan requires for v0.1.0-rc.1.
+- 2026-12-06 — `runs start` exists so a run can be queued from the
+  terminal when no VCS push will trigger one (a variable changed by
+  `vars set`, a provider-side change, a drift check), without the
+  `terraform` CLI or a hand-written API call. It sends no `auto-apply`
+  attribute and has no flag for one: applying stays a separate,
+  deliberate `tfrm runs apply` after a person or agent has read the
+  plan, so starting a run can never change infrastructure by itself. A
+  workspace that has auto-apply enabled in its own settings still
+  applies; that is the workspace owner's choice, not tfrm's.
+  `--plan-only` is included because it is one request attribute and
+  only narrows what the run can do.

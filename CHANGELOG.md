@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-06
+
+### Added
+
+- `tfrm runs start -m TEXT` — queue a new run on the workspace through
+  `POST /api/v2/runs` and print its id and status (table or
+  `--format json`). The request never sets `auto-apply` and the command
+  offers no flag for it: the run plans, then waits for a separate
+  `tfrm runs apply` (unless the workspace itself has auto-apply on).
+  `--plan-only` queues a speculative plan that can never be applied.
+  An empty message is a usage error (exit 2); a 403 names the missing
+  permission (exit 3).
+
 ## [0.2.0] — 2026-12-02
 
 ### Added

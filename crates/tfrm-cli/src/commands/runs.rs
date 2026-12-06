@@ -84,6 +84,55 @@ pub async fn list(app: &App, limit: usize, status: Option<&str>) -> Result<()> {
     Ok(())
 }
 
+pub async fn start(app: &App, message: &str, plan_only: bool) -> Result<()> {
+    if message.trim().is_empty() {
+        return Err(Error::Usage(
+            "runs start needs a non-empty -m/--message".into(),
+        ));
+    }
+    let client = app.client()?;
+    let (workspace, _) = app.ctx.resolve_workspace(app.global.workspace.as_deref())?;
+    let ws_id = workspace_id(app, &client).await?;
+    let run =
+        tfrm_core::actions::start_run(&client, &workspace, &ws_id, message, plan_only).await?;
+
+    if app.json_output() {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&run)
+                .map_err(|e| Error::Other(format!("cannot serialize run: {e}")))?
+        );
+        return Ok(());
+    }
+
+    print!(
+        "{}",
+        table::render(
+            &["RUN ID", "STATUS", "WORKSPACE", "MESSAGE"],
+            &[vec![
+                run.id.clone(),
+                run.status.clone(),
+                run.workspace.clone(),
+                run.message.lines().next().unwrap_or_default().to_string(),
+            ]]
+        )
+    );
+    if plan_only {
+        println!(
+            "
+Plan-only run; read it with: tfrm runs show {}",
+            run.id
+        );
+    } else {
+        println!(
+            "
+Read the plan with `tfrm runs show {id}`, then confirm with `tfrm runs apply {id}`.",
+            id = run.id
+        );
+    }
+    Ok(())
+}
+
 pub async fn show(app: &App, run_id: &str) -> Result<()> {
     let client = app.client()?;
     let (mut meta, _run) = runs::get_meta(&client, run_id).await?;

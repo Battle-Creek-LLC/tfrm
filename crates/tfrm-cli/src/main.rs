@@ -39,6 +39,9 @@ async fn run(cli: Cli) -> Result<(), Error> {
             RunsCommand::List { limit, status } => {
                 commands::runs::list(&app, limit, status.as_deref()).await
             }
+            RunsCommand::Start { message, plan_only } => {
+                commands::runs::start(&app, &message, plan_only).await
+            }
             RunsCommand::Show { run_id } => commands::runs::show(&app, &run_id).await,
             RunsCommand::Diff {
                 a,
